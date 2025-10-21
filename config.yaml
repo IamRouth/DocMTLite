@@ -1,0 +1,66 @@
+# Default configuration for the translation system (DocMTAgent-style memory)
+
+# Backends:
+# - "marian"       : fast classical NMT (CPU-friendly)
+# - "llm_memory"   : LLM with multi-level memory prompting (GPU recommended)
+backend: llm_memory
+
+# Language direction: 'bn-en' or 'en-bn' (can be overridden by CLI)
+direction: bn-en
+
+# Device: "cuda" or "cpu"
+device: cuda
+
+# Marian models (free & open-source, small)
+marian_models:
+  bn-en: "Helsinki-NLP/opus-mt-bn-en"
+  en-bn: "Helsinki-NLP/opus-mt-en-bn"
+
+# LLM memory backend (choose a Bangla-capable instruct-tuned model)
+# Examples (pick one your GPU can handle):
+#   - "BanglaLLM/bangla-llama-13b-instruct-v0.1"   (13B; may need 8-bit/4-bit)
+#   - "Qwen/Qwen2-1.5B-Instruct"                   (smaller, multilingual)
+#   - "TinyLlama/TinyLlama-1.1B-Chat-v1.0"         (tiny; weaker but light)
+llm_memory_model: "Qwen/Qwen2-1.5B-Instruct"
+
+# Quantization / memory saving for LLM backends
+quantization:
+  load_in_8bit: true
+  load_in_4bit: false    # set true if VRAM is tight (requires bitsandbytes)
+
+# Generation parameters
+generation:
+  max_new_tokens: 256
+  temperature: 0.2
+  top_p: 0.95
+  num_beams: 1
+  do_sample: false
+
+# Document splitting settings
+segmentation:
+  max_chars: 900
+  overlap_sentences: 1
+  preserve_paragraphs: true
+
+# Translation memory (sentence-level reuse)
+memory:
+  enable: true
+  fuzzy_threshold: 92
+  max_items: 20000
+
+# Multi-level memory settings
+mlm:
+  short_term_window: 5     # keep last N sentence pairs verbatim
+  long_term_window: 50     # keep N pairs across the whole doc (recent-first)
+  max_summary_chars: 1200  # truncate bilingual summaries to this many characters
+  proper_noun_min_len: 2   # min token length to consider for PN detection
+
+# Glossary (optional)
+glossary:
+  bn-en: {}
+  en-bn: {}
+
+# IO
+io:
+  output_line_break: " "
+
